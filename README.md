@@ -66,8 +66,8 @@ a public key of 36 bytes and a signature of 1894. It verifies a signature at
 any leaf of a key. A proof of possession has to be at leaf 0, which each
 contract checks before it runs the verifier.
 
-The verifier is 674 bytes of the runtime code of each contract, which is 1,297
-bytes for validators and 1,275 for builders. A verification is 103 hashes and
+The verifier is 674 bytes of the runtime code of each contract, which is 997
+bytes for validators and 979 for builders. A verification is 103 hashes and
 takes about 18k gas.
 
 The tests run the verifier through four wrappers in `src/common/`, as

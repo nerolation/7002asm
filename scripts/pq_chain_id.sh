@@ -49,7 +49,7 @@ wide=$(jq -r '.otherChain[1].chainId' "$pop")
 [ ${#narrow} -eq 18 ] && [ ${#wide} -gt 18 ] && [ "${wide: -16}" = "${narrow#0x}" ] ||
   fail "unexpected chain ids in $pop"
 
-# The genesis file gives the chain its id, as a number, and the sender the fee.
+# The genesis file gives the chain its id, as a number, and the sender a balance.
 chain=$(echo "ibase=16; $(echo "${wide#0x}" | tr a-f A-F)" | BC_LINE_LENGTH=0 bc)
 cat > "$tmp/genesis.json" <<EOF
 {
@@ -71,8 +71,8 @@ cat > "$tmp/genesis.json" <<EOF
 }
 EOF
 
-# run sends the request of an entry of otherChain to a contract, with a fee of
-# 1 wei. The storage is empty, which is the state after the first system call.
+# run sends the request of an entry of otherChain to a contract, with no value.
+# The storage is empty, which is the state the constructor leaves.
 # It prints "registered" if the request is in the queue, "reverted" if the
 # call reverted and wrote nothing, and the output of evm otherwise.
 run() {
@@ -86,7 +86,7 @@ run() {
   # failed.
   "$EVM" run --prestate "$tmp/genesis.json" \
     --codefile "bytecode/pq_${role}_registrations/main.hex" \
-    --inputfile "$tmp/request.hex" --value 1 --sender "$sender" \
+    --inputfile "$tmp/request.hex" --value 0 --sender "$sender" \
     --gas 10000000 --dump > "$tmp/out" 2> "$tmp/log" || true
   grep "error:" "$tmp/out" > "$tmp/error" || true
   grep -v "error:" "$tmp/out" > "$tmp/dump.json" || true
